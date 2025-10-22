@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Olympus Math Academy | Elite Mathematical Training</title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --dark-blue: #0A1931;
+            --light-blue: #1E3A8A;
+            --cream: #F8F4E9;
+            --charcoal: #2D3748;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --error: #EF4444;
+            --purple: #8B5CF6;
+            --teal: #06D6A0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark-blue) 0%, var(--light-blue) 100%);
+            color: var(--cream);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Auth Modals */
+        .login-modal, .verification-modal, .assessment-modal, .result-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 25, 49, 0.98);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .login-form, .verification-content, .assessment-content, .result-content {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 3rem;
+            border-radius: 20px;
+            border: 2px solid var(--gold);
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .verification-content {
+            border-color: var(--teal);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--gold);
+            border-radius: 8px;
+            color: var(--cream);
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(6, 214, 160, 0.2);
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 1rem;
+            text-decoration: none;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--warning) 100%);
+            color: var(--dark-blue);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(212, 175, 55, 0.6);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--purple);
+            color: var(--purple);
+        }
+
+        .btn-outline:hover {
+            background: rgba(139, 92, 246, 0.1);
+            transform: translateY(-3px);
+        }
+
+        /* Verification Styles */
+        .verification-code {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 2rem 0;
+        }
+
+        .code-input {
+            width: 50px;
+            height: 60px;
+            text-align: center;
+            font-size: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid var(--teal);
+            border-radius: 8px;
+            color: var(--cream);
+        }
+
+        .resend-timer {
+            color: var(--warning);
+            margin: 1rem 0;
+        }
+
+        .verification-success {
+            color: var(--teal);
+            font-size: 4rem;
+            margin: 1rem 0;
+        }
+
+        /* Assessment Styles */
+        .problem-container {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 1.5rem 0;
+            border-left: 4px solid var(--gold);
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--gold);
+            border-radius: 8px;
+            color: var(--cream);
+            margin: 1rem 0;
+            font-size: 1.1rem;
+        }
+
+        /* Result Styles */
+        .rank-display {
+            font-size: 2.5rem;
+            color: var(--gold);
+            margin: 1rem 0;
+            font-weight: bold;
+        }
+
+        .level-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--warning) 100%);
+            color: var(--dark-blue);
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        /* Dashboard Layout */
+        .dashboard {
+            display: none;
+            grid-template-columns: 300px 1fr;
+            min-height: 100vh;
+        }
+        
+        /* Premium Sidebar */
+        .sidebar {
+            background: linear-gradient(180deg, rgba(10, 25, 49, 0.98) 0%, rgba(26, 54, 93, 0.95) 100%);
+            padding: 2rem 1.5rem;
+            border-right: 3px solid var(--gold);
+            box-shadow: 8px 0 25px rgba(0, 0, 0, 0.4);
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        
+        .user-profile {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid rgba(212, 175, 55, 0.3);
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, transparent 100%);
+            padding: 1.5rem;
+            border-radius: 15px;
+        }
+        
+        .avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--warning) 100%);
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            color: var(--dark-blue);
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.5);
+            border: 3px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-menu {
+            list-style: none;
+            margin-top: 1rem;
+        }
+        
+        .nav-item {
+            margin-bottom: 0.8rem;
+        }
+        
+        .nav-item a {
+            color: var(--cream);
+            text-decoration: none;
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            border-radius: 12px;
+            transition: all 0.4s ease;
+            gap: 12px;
+            border: 1px solid transparent;
+        }
+        
+        .nav-item a:hover, .nav-item a.active {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.15) 0%, rgba(139, 92, 246, 0.1) 100%);
+            color: var(--gold);
+            transform: translateX(8px);
+            border-color: rgba(212, 175, 55, 0.3);
+        }
+        
+        .nav-item i {
+            width: 22px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        
+        /* Enhanced Main Content */
+        .main-content {
+            padding: 2.5rem;
+            overflow-y: auto;
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(10px);
+        }
+        
+        .welcome-banner {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.15) 0%, rgba(10, 25, 49, 0.8) 100%);
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-bottom: 2.5rem;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Content Sections */
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid rgba(212, 175, 55, 0.3);
+        }
+        
+        .section-title {
+            font-size: 2.2rem;
+            color: var(--gold);
+            margin: 0;
+        }
+        
+        /* Enhanced Progress Tracker */
+        .progress-tracker {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 3rem;
+        }
+        
+        .progress-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(10, 25, 49, 0.3) 100%);
+            padding: 2rem;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--gold) 0%, var(--teal) 100%);
+        }
+        
+        .progress-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+            border-color: var(--gold);
+        }
+        
+        .progress-number {
+            font-size: 3rem;
+            color: var(--gold);
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 10px rgba(212, 175, 55, 0.3);
+        }
+        
+        /* Video Gallery */
+        .video-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .video-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            transition: all 0.4s ease;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+        }
+        
+        .video-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            border-color: var(--gold);
+        }
+        
+        .video-thumbnail {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, var(--purple) 0%, var(--light-blue) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+            position: relative;
+        }
+        
+        .video-thumbnail::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        .video-thumbnail i {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .video-info {
+            padding: 1.5rem;
+        }
+        
+        .video-title {
+            font-size: 1.2rem;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+        
+        .video-meta {
+            display: flex;
+            justify-content: space-between;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+        
+        /* Problem Solver */
+        .problem-solver {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(10, 25, 49, 0.3) 100%);
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-bottom: 2.5rem;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+        
+        .problem-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .difficulty-badge {
+            background: linear-gradient(135deg, var(--warning) 0%, var(--gold) 100%);
+            color: var(--dark-blue);
+            padding: 0.5rem 1.2rem;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+        }
+        
+        .problem-statement {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            line-height: 1.8;
+        }
+        
+        .math-expression {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 1.8rem;
+            border-radius: 12px;
+            margin: 1.8rem 0;
+            font-family: 'MathJax_Math', serif;
+            border-left: 5px solid var(--gold);
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--teal);
+            color: var(--teal);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(6, 214, 160, 0.1);
+            transform: translateY(-3px);
+        }
+        
+        /* Course Grid */
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .course-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(10, 25, 49, 0.3) 100%);
+            padding: 2.5rem 2rem;
+            border-radius: 20px;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            transition: all 0.4s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .course-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--gold) 0%, var(--teal) 50%, var(--purple) 100%);
+        }
+        
+        .course-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            border-color: var(--gold);
+        }
+        
+        .course-icon {
+            font-size: 3.5rem;
+            color: var(--gold);
+            margin-bottom: 1.5rem;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                height: auto;
+                position: relative;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .progress-tracker {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .video-gallery {
+                grid-template-columns: 1fr;
+            }
+            
+            .course-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .verification-code {
+                gap: 5px;
+            }
+            
+            .code-input {
+                width: 40px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Modal -->
+    <div class="login-modal" id="loginModal">
+        <div class="login-form">
+            <div class="logo" style="font-size: 2.5rem; color: var(--gold); margin-bottom: 1rem;">Olympus Math Academy</div>
+            <h2 style="color: var(--gold); margin-bottom: 2rem;">Create Your Account</h2>
+            
+            <div class="form-group">
+                <input type="text" class="form-input" id="usernameInput" placeholder="Choose your username">
+                <input type="email" class="form-input" id="emailInput" placeholder="Your email address">
+            </div>
+            
+            <button class="btn btn-primary" onclick="startVerification()">
+                <i class="fas fa-envelope"></i> Verify Email & Continue
+            </button>
+            
+            <p style="margin-top: 1.5rem; opacity: 0.8; font-size: 0.9rem;">
+                We'll send a verification code to your email
+            </p>
+        </div>
+    </div>
+
+    <!-- Email Verification Modal -->
+    <div class="verification-modal" id="verificationModal">
+        <div class="verification-content">
+            <div class="verification-success">
+                <i class="fas fa-envelope-circle-check"></i>
+            </div>
+            <h2 style="color: var(--teal); margin-bottom: 1rem;">Verify Your Email</h2>
+            <p>We've sent a 6-digit verification code to:</p>
+            <p style="color: var(--gold); font-weight: bold; margin: 1rem 0;" id="verificationEmail"></p>
+            
+            <div class="verification-code">
+                <input type="text" class="code-input" maxlength="1" oninput="moveToNext(this, 1)">
+                <input type="text" class="code-input" maxlength="1" oninput="moveToNext(this, 2)">
+                <input type="text" class="code-input" maxlength="1" oninput="moveToNext(this, 3)">
+                <input type="text" class="code-input" maxlength="1" oninput="moveToNext(this, 4)">
+                <input type="text" class="code-input" maxlength="1" oninput="moveToNext(this, 5)">
+                <input type="text" class="code-input" maxlength="1" oninput="moveToNext(this, 6)">
+            </div>
+            
+            <div class="resend-timer" id="resendTimer">
+                Resend code in <span id="countdown">60</span> seconds
+            </div>
+            
+            <button class="btn btn-primary" onclick="verifyCode()">
+                <i class="fas fa-check-circle"></i> Verify & Continue
+            </button>
+            
+            <button class="btn btn-outline" onclick="resendCode()" id="resendButton" disabled>
+                <i class="fas fa-redo"></i> Resend Code
+            </button>
+
+            <p style="margin-top: 1.5rem; opacity: 0.7; font-size: 0.9rem;">
+                Can't find the email? Check your spam folder
+            </p>
+        </div>
+    </div>
+
+    <!-- Assessment Modal -->
+    <div class="assessment-modal" id="assessmentModal">
+        <div class="assessment-content">
+            <h2 style="color: var(--gold); text-align: center; margin-bottom: 2rem;">Olympus Placement Assessment</h2>
+            <p style="text-align: center; margin-bottom: 2rem; opacity: 0.9;">
+                This adaptive test will determine your starting level. Questions get progressively harder based on your performance.
+            </p>
+
+            <div id="problemDisplay">
+                <!-- Problems will be inserted here -->
+            </div>
+
+            <div id="timer" style="text-align: center; font-size: 1.2rem; color: var(--gold); margin: 1rem 0;">
+                Time: <span id="timeLeft">600</span>s
+            </div>
+
+            <button class="btn btn-primary" onclick="submitAnswer()">
+                <i class="fas fa-paper-plane"></i> Submit Answer
+            </button>
+
+            <div id="progressBar" style="background: rgba(255,255,255,0.1); height: 6px; border-radius: 3px; margin-top: 2rem; overflow: hidden;">
+                <div id="progressFill" style="height: 100%; background: var(--gold); width: 0%; transition: width 0.3s ease;"></div>
+            </div>
+            <div style="text-align: center; margin-top: 0.5rem; font-size: 0.9rem;">
+                Question <span id="currentQuestion">1</span> of 10
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Modal -->
+    <div class="result-modal" id="resultModal">
+        <div class="result-content">
+            <h2 style="color: var(--gold); margin-bottom: 1rem;">Assessment Complete!</h2>
+            <p>Welcome to Olympus, <span id="resultUsername" style="color: var(--gold); font-weight: bold;"></span></p>
+            
+            <div class="rank-display" id="finalRank">Novice</div>
+            <div class="level-badge" id="levelBadge">Level 1</div>
+
+            <div style="background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 12px; margin: 1.5rem 0;">
+                <h4 style="color: var(--teal); margin-bottom: 1rem;">Your Performance</h4>
+                <div>Score: <span id="finalScore" style="color: var(--gold); font-weight: bold;">0</span>/100</div>
+                <div>Correct Answers: <span id="correctAnswers" style="color: var(--teal); font-weight: bold;">0</span>/10</div>
+                <div>Average Difficulty: <span id="avgDifficulty" style="color: var(--purple); font-weight: bold;">1.0</span></div>
+            </div>
+
+            <button class="btn btn-primary" onclick="enterPlatform()">
+                <i class="fas fa-arrow-right"></i> Enter Olympus Academy
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div class="dashboard" id="mainDashboard">
+        <div class="sidebar">
+            <div class="user-profile">
+                <div class="avatar" id="userAvatar">US</div>
+                <h3 id="userDisplayName">User</h3>
+                <p id="userRank">Novice</p>
+                <div class="progress-number" id="userLevel">Level 1</div>
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="#" class="nav-link active" data-section="dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li class="nav-item"><a href="#" class="nav-link" data-section="courses"><i class="fas fa-graduation-cap"></i> Courses</a></li>
+                <li class="nav-item"><a href="#" class="nav-link" data-section="videos"><i class="fas fa-play-circle"></i> Training Videos</a></li>
+                <li class="nav-item"><a href="#" class="nav-link" data-section="problems"><i class="fas fa-calculator"></i> Problem Solver</a></li>
+                <li class="nav-item"><a href="#" class="nav-link" data-section="number-theory"><i class="fas fa-superscript"></i> Number Theory</a></li>
+                <li class="nav-item"><a href="#" class="nav-link" data-section="combinatorics"><i class="fas fa-project-diagram"></i> Combinatorics</a></li>
+                <li class="nav-item"><a href="#" class="nav-link" data-section="algebra"><i class="fas fa-infinity"></i> Algebra</a></li>
+                <li class="nav-item"><a href="#" class="nav-link" data-section="geometry"><i class="fas fa-shapes"></i> Geometry</a></li>
+                <li class="nav-item"><a href="#" class="nav-link" data-section="progress"><i class="fas fa-chart-line"></i> Progress Analytics</a></li>
+                <li class="nav-item"><a href="#" class="nav-link" data-section="mentors"><i class="fas fa-user-graduate"></i> Mentor Sessions</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <!-- Dashboard Section -->
+            <div class="content-section active" id="dashboard-section">
+                <div class="welcome-banner">
+                    <h1>Welcome to Olympus, <span id="bannerUsername">User</span>!</h1>
+                    <p>Your personalized training program is ready. Let's begin your journey to mathematical excellence.</p>
+                    <div class="button-group">
+                        <button class="btn btn-primary"><i class="fas fa-play"></i> Continue Learning</button>
+                        <button class="btn btn-secondary"><i class="fas fa-bolt"></i> Daily Challenge</button>
+                    </div>
+                </div>
+                
+                <div class="progress-tracker">
+                    <div class="progress-card">
+                        <div class="progress-number">0</div>
+                        <p>Problems Solved</p>
+                    </div>
+                    <div class="progress-card">
+                        <div class="progress-number">0%</div>
+                        <p>Success Rate</p>
+                    </div>
+                    <div class="progress-card">
+                        <div class="progress-number">1</div>
+                        <p>Learning Streak</p>
+                    </div>
+                    <div class="progress-card">
+                        <div class="progress-number">0</div>
+                        <p>Mentor Sessions</p>
+                    </div>
+                </div>
+                
+                <div class="section-header">
+                    <h2 class="section-title">Recommended Videos</h2>
+                    <a href="#" class="btn btn-outline" data-section="videos">View All</a>
+                </div>
+                
+                <div class="video-gallery">
+                    <div class="video-card" onclick="playVideo('Advanced Diophantine Equations')">
+                        <div class="video-thumbnail">
+                            <i class="fas fa-play-circle"></i>
+                        </div>
+                        <div class="video-info">
+                            <h3 class="video-title">Advanced Diophantine Equations</h3>
+                            <p>Master sophisticated techniques for solving complex number theory problems</p>
+                            <div class="video-meta">
+                                <span><i class="fas fa-clock"></i> 24 min</span>
+                                <span><i class="fas fa-chart-bar"></i> Advanced</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="video-card" onclick="playVideo('Generating Functions')">
+                        <div class="video-thumbnail">
+                            <i class="fas fa-play-circle"></i>
+                        </div>
+                        <div class="video-info">
+                            <h3 class="video-title">Generating Functions</h3>
+                            <p>Learn how to use generating functions for combinatorial enumeration</p>
+                            <div class="video-meta">
+                                <span><i class="fas fa-clock"></i> 32 min</span>
+                                <span><i class="fas fa-chart-bar"></i> Intermediate</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Training Videos Section -->
+            <div class="content-section" id="videos-section">
+                <div class="section-header">
+                    <h2 class="section-title">Training Video Library</h2>
+                    <div class="button-group">
+                        <button class="btn btn-outline"><i class="fas fa-filter"></i> Filter</button>
+                        <button class="btn btn-primary"><i class="fas fa-download"></i> Download All</button>
+                    </div>
+                </div>
+                
+                <div class="video-gallery">
+                    <div class="video-card" onclick="playVideo('Modular Arithmetic Masterclass')">
+                        <div class="video-thumbnail">
+                            <i class="fas fa-play-circle"></i>
+                        </div>
+                        <div class="video-info">
+                            <h3 class="video-title">Modular Arithmetic Masterclass</h3>
+                            <p>Deep dive into congruence, residues, and applications in number theory</p>
+                            <div class="video-meta">
+                                <span><i class="fas fa-clock"></i> 45 min</span>
+                                <span><i class="fas fa-user-graduate"></i> Dr. Vektor</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="video-card" onclick="playVideo('Combinatorial Proof Techniques')">
+                        <div class="video-thumbnail">
+                            <i class="fas fa-play-circle"></i>
+                        </div>
+                        <div class="video-info">
+                            <h3 class="video-title">Combinatorial Proof Techniques</h3>
+                            <p>Learn double counting, bijective proofs, and inclusion-exclusion</p>
+                            <div class="video-meta">
+                                <span><i class="fas fa-clock"></i> 38 min</span>
+                                <span><i class="fas fa-user-graduate"></i> Prof. Sharma</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="video-card" onclick="playVideo('Functional Equations')">
+                        <div class="video-thumbnail">
+                            <i class="fas fa-play-circle"></i>
+                        </div>
+                        <div class="video-info">
+                            <h3 class="video-title">Functional Equations</h3>
+                            <p>Master Cauchy's functional equation and advanced solving techniques</p>
+                            <div class="video-meta">
+                                <span><i class="fas fa-clock"></i> 52 min</span>
+                                <span><i class="fas fa-user-graduate"></i> Dr. Vektor</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="video-card" onclick="playVideo('Geometric Transformations')">
+                        <div class="video-thumbnail">
+                            <i class="fas fa-play-circle"></i>
+                        </div>
+                        <div class="video-info">
+                            <h3 class="video-title">Geometric Transformations</h3>
+                            <p>Inversion, projective geometry, and complex numbers in geometry</p>
+                            <div class="video-meta">
+                                <span><i class="fas fa-clock"></i> 41 min</span>
+                                <span><i class="fas fa-user-graduate"></i> Prof. Sharma</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Courses Section -->
+            <div class="content-section" id="courses-section">
+                <div class="section-header">
+                    <h2 class="section-title">Gold Standard Curriculum</h2>
+                    <button class="btn btn-primary"><i class="fas fa-download"></i> Download Syllabus</button>
+                </div>
+                
+                <div class="course-grid">
+                    <div class="course-card">
+                        <div class="course-icon"><i class="fas fa-superscript"></i></div>
+                        <h3>Number Theory</h3>
+                        <p>Diophantine equations, modular arithmetic, advanced prime properties</p>
+                        <div class="button-group" style="justify-content: center; margin-top: 1.5rem;">
+                            <button class="btn btn-secondary" onclick="startCourse('Number Theory')">Start Course</button>
+                        </div>
+                    </div>
+                    
+                    <div class="course-card">
+                        <div class="course-icon"><i class="fas fa-project-diagram"></i></div>
+                        <h3>Combinatorics</h3>
+                        <p>Generating functions, recurrence relations, graph theory, Ramsey theory</p>
+                        <div class="button-group" style="justify-content: center; margin-top: 1.5rem;">
+                            <button class="btn btn-secondary" onclick="startCourse('Combinatorics')">Start Course</button>
+                        </div>
+                    </div>
+                    
+                    <div class="course-card">
+                        <div class="course-icon"><i class="fas fa-infinity"></i></div>
+                        <h3>Algebra</h3>
+                        <p>Functional equations, polynomial theory, advanced inequalities</p>
+                        <div class="button-group" style="justify-content: center; margin-top: 1.5rem;">
+                            <button class="btn btn-secondary" onclick="startCourse('Algebra')">Start Course</button>
+                        </div>
+                    </div>
+                    
+                    <div class="course-card">
+                        <div class="course-icon"><i class="fas fa-shapes"></i></div>
+                        <h3>Geometry</h3>
+                        <p>Projective geometry, inversion, complex numbers in geometry</p>
+                        <div class="button-group" style="justify-content: center; margin-top: 1.5rem;">
+                            <button class="btn btn-secondary" onclick="startCourse('Geometry')">Start Course</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Problem Solver Section -->
+            <div class="content-section" id="problems-section">
+                <div class="problem-solver">
+                    <div class="problem-header">
+                        <h2 class="section-title">Daily Challenge</h2>
+                        <div class="difficulty-badge" id="problemDifficulty">Intermediate</div>
+                    </div>
+                    
+                    <div class="problem-statement">
+                        <p>Find all positive integer solutions to the equation:</p>
+                        <div class="math-expression">
+                            \( x^2 + y^2 = z^2 \)
+                        </div>
+                        <p>where \( x \), \( y \), and \( z \) are pairwise coprime. These are known as primitive Pythagorean triples.</p>
+                    </div>
+                    
+                    <textarea class="answer-input" id="problemSolution" placeholder="Write your solution here... Use LaTeX for mathematical notation: $x^2 + y^2 = z^2$"></textarea>
+                    
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="submitProblemSolution()"><i class="fas fa-paper-plane"></i> Submit Solution</button>
+                        <button class="btn btn-secondary" onclick="showProblemHint()"><i class="fas fa-lightbulb"></i> Show Hint</button>
+                        <button class="btn btn-outline" onclick="requestMentorHelp()"><i class="fas fa-user-graduate"></i> Ask Mentor</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Other Sections -->
+            <div class="content-section" id="number-theory-section">
+                <div class="section-header">
+                    <h2 class="section-title">Number Theory</h2>
+                </div>
+                <p>Advanced number theory content coming soon...</p>
+            </div>
+            
+            <div class="content-section" id="progress-section">
+                <div class="section-header">
+                    <h2 class="section-title">Progress Analytics</h2>
+                </div>
+                <p>Detailed progress tracking and analytics coming soon...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentUser = null;
+        let verificationState = {
+            verificationCode: '',
+            attempts: 0,
+            maxAttempts: 3,
+            codeExpiry: null,
+            resendTimer: null
+        };
+
+        let assessmentState = {
+            currentQuestion: 1,
+            totalQuestions: 10,
+            score: 0,
+            correctAnswers: 0,
+            currentDifficulty: 1,
+            maxDifficulty: 5,
+            startTime: null,
+            timer: null
+        };
+
+        // Math problems database
+        const mathProblems = {
+            1: [
+                {
+                    question: "Solve for x: 2x + 5 = 17",
+                    answer: "6",
+                    explanation: "Subtract 5 from both sides: 2x = 12, then divide by 2: x = 6"
+                },
+                {
+                    question: "What is 15% of 200?",
+                    answer: "30",
+                    explanation: "15% of 200 = 0.15 × 200 = 30"
+                }
+            ],
+            2: [
+                {
+                    question: "Find the area of a circle with radius 7 cm (use π = 3.14)",
+                    answer: "153.86",
+                    explanation: "Area = πr² = 3.14 × 7² = 3.14 × 49 = 153.86 cm²"
+                },
+                {
+                    question: "Solve: 3(x - 4) = 2(x + 1)",
+                    answer: "14",
+                    explanation: "3x - 12 = 2x + 2 → x = 14"
+                }
+            ],
+            3: [
+                {
+                    question: "Find the sum of the first 20 positive integers",
+                    answer: "210",
+                    explanation: "Sum = n(n+1)/2 = 20×21/2 = 210"
+                },
+                {
+                    question: "Factor completely: x² - 5x + 6",
+                    answer: "(x-2)(x-3)",
+                    explanation: "Find two numbers that multiply to 6 and add to -5: -2 and -3"
+                }
+            ],
+            4: [
+                {
+                    question: "Solve the system: 2x + y = 7, x - y = -1",
+                    answer: "x=2,y=3",
+                    explanation: "Add the equations: 3x = 6 → x=2, substitute: 2-y=-1 → y=3"
+                },
+                {
+                    question: "What is the probability of rolling a sum of 7 with two dice?",
+                    answer: "1/6",
+                    explanation: "6 favorable outcomes out of 36 total: 6/36 = 1/6"
+                }
+            ],
+            5: [
+                {
+                    question: "Find the derivative of f(x) = 3x² - 2x + 1",
+                    answer: "6x-2",
+                    explanation: "Power rule: derivative of 3x² is 6x, -2x is -2, constant is 0"
+                },
+                {
+                    question: "Solve: log₂(x) + log₂(x-2) = 3",
+                    answer: "4",
+                    explanation: "log₂(x(x-2)) = 3 → x²-2x=8 → x²-2x-8=0 → (x-4)(x+2)=0 → x=4"
+                }
+            ]
+        };
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('loginModal').style.display = 'flex';
+        });
+
+        // Authentication Functions
+        function startVerification() {
+            const username = document.getElementById('usernameInput').value.trim();
+            const email = document.getElementById('emailInput').value.trim();
+            
+            if (!username) {
+                alert('Please choose a username');
+                return;
+            }
+            
+            if (!email || !isValidEmail(email)) {
+                alert('Please enter a valid email');
+                return;
+            }
+            
+            currentUser = {
+                username: username,
+                email: email,
+                avatar: username.substring(0, 2).toUpperCase()
+            };
+            
+            generateVerificationCode();
+            
+            document.getElementById('loginModal').style.display = 'none';
+            document.getElementById('verificationEmail').textContent = email;
+            document.getElementById('verificationModal').style.display = 'flex';
+            
+            startResendTimer();
+        }
+
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        function generateVerificationCode() {
+            verificationState.verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+            verificationState.codeExpiry = Date.now() + 10 * 60 * 1000;
+            
+            console.log(`Verification code for ${currentUser.email}: ${verificationState.verificationCode}`);
+            alert(`DEMO: Verification code sent to ${currentUser.email}: ${verificationState.verificationCode}`);
+        }
+
+        function startResendTimer() {
+            let timeLeft = 60;
+            const timerElement = document.getElementById('countdown');
+            const resendButton = document.getElementById('resendButton');
+            
+            verificationState.resendTimer = setInterval(() => {
+                timeLeft--;
+                timerElement.textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(verificationState.resendTimer);
+                    resendButton.disabled = false;
+                    resendButton.innerHTML = '<i class="fas fa-redo"></i> Resend Code';
+                    document.getElementById('resendTimer').style.display = 'none';
+                }
+            }, 1000);
+        }
+
+        function resendCode() {
+            if (verificationState.attempts >= 3) {
+                alert('Too many resend attempts. Please try again later.');
+                return;
+            }
+            
+            generateVerificationCode();
+            verificationState.attempts++;
+            
+            document.getElementById('resendTimer').style.display = 'block';
+            document.getElementById('resendButton').disabled = true;
+            startResendTimer();
+            
+            document.querySelectorAll('.code-input').forEach(input => {
+                input.value = '';
+            });
+            document.querySelector('.code-input').focus();
+            
+            alert('New verification code sent to your email!');
+        }
+
+        function moveToNext(input, nextIndex) {
+            if (input.value.length === 1) {
+                const nextInput = document.querySelector(`.code-input:nth-child(${nextIndex + 1})`);
+                if (nextInput) {
+                    nextInput.focus();
+                }
+            }
+            
+            const allFilled = Array.from(document.querySelectorAll('.code-input')).every(input => input.value.length === 1);
+            if (allFilled) {
+                verifyCode();
+            }
+        }
+
+        function verifyCode() {
+            const enteredCode = Array.from(document.querySelectorAll('.code-input'))
+                .map(input => input.value)
+                .join('');
+            
+            if (Date.now() > verificationState.codeExpiry) {
+                alert('Verification code has expired. Please request a new one.');
+                return;
+            }
+            
+            if (enteredCode === verificationState.verificationCode) {
+                document.getElementById('verificationModal').style.display = 'none';
+                document.getElementById('assessmentModal').style.display = 'flex';
+                startTimer();
+                displayQuestion();
+            } else {
+                verificationState.attempts++;
+                
+                if (verificationState.attempts >= verificationState.maxAttempts) {
+                    alert('Too many failed attempts. Please restart the registration process.');
+                    setTimeout(() => {
+                        document.getElementById('verificationModal').style.display = 'none';
+                        document.getElementById('loginModal').style.display = 'flex';
+                        resetVerificationState();
+                    }, 2000);
+                } else {
+                    alert(`Invalid code. ${verificationState.maxAttempts - verificationState.attempts} attempts remaining.`);
+                    document.querySelectorAll('.code-input').forEach(input => {
+                        input.value = '';
+                    });
+                    document.querySelector('.code-input').focus();
+                }
+            }
+        }
+
+        function resetVerificationState() {
+            verificationState = {
+                verificationCode: '',
+                attempts: 0,
+                maxAttempts: 3,
+                codeExpiry: null,
+                resendTimer: null
+            };
+        }
+
+        // Assessment Functions
+        function startTimer() {
+            let timeLeft = 600;
+            assessmentState.startTime = Date.now();
+            assessmentState.timer = setInterval(function() {
+                timeLeft--;
+                document.getElementById('timeLeft').textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    finishAssessment();
+                }
+            }, 1000);
+        }
+
+        function displayQuestion() {
+            const problemSet = mathProblems[assessmentState.currentDifficulty];
+            const randomProblem = problemSet[Math.floor(Math.random() * problemSet.length)];
+            
+            document.getElementById('problemDisplay').innerHTML = `
+                <div class="problem-container">
+                    <h3 style="color: var(--gold); margin-bottom: 1rem;">Question ${assessmentState.currentQuestion}</h3>
+                    <p style="font-size: 1.2rem; margin-bottom: 1.5rem;">${randomProblem.question}</p>
+                    <input type="text" class="answer-input" id="userAnswer" placeholder="Enter your answer...">
+                    <p style="opacity: 0.7; font-size: 0.9rem;">Difficulty Level: ${assessmentState.currentDifficulty}/5</p>
+                </div>
+            `;
+            
+            assessmentState.currentProblem = randomProblem;
+            document.getElementById('currentQuestion').textContent = assessmentState.currentQuestion;
+            document.getElementById('progressFill').style.width = `${(assessmentState.currentQuestion / assessmentState.totalQuestions) * 100}%`;
+        }
+
+        function submitAnswer() {
+            const userAnswer = document.getElementById('userAnswer').value.trim();
+            
+            if (!userAnswer) {
+                alert('Please enter an answer');
+                return;
+            }
+            
+            const normalizedUserAnswer = userAnswer.toLowerCase().replace(/\s+/g, '');
+            const normalizedCorrectAnswer = assessmentState.currentProblem.answer.toLowerCase().replace(/\s+/g, '');
+            
+            if (normalizedUserAnswer === normalizedCorrectAnswer) {
+                assessmentState.correctAnswers++;
+                assessmentState.score += assessmentState.currentDifficulty * 10;
+                
+                if (assessmentState.currentDifficulty < assessmentState.maxDifficulty) {
+                    assessmentState.currentDifficulty++;
+                }
+            } else {
+                if (assessmentState.currentDifficulty > 1) {
+                    assessmentState.currentDifficulty--;
+                }
+            }
+            
+            assessmentState.currentQuestion++;
+            
+            if (assessmentState.currentQuestion > assessmentState.totalQuestions) {
+                finishAssessment();
+            } else {
+                displayQuestion();
+            }
+        }
+
+        function finishAssessment() {
+            clearInterval(assessmentState.timer);
+            
+            const finalScore = Math.min(100, assessmentState.score);
+            const avgDifficulty = (assessmentState.currentDifficulty / assessmentState.maxDifficulty).toFixed(1);
+            
+            let rank, level;
+            if (finalScore >= 90) {
+                rank = "Mathematical Prodigy";
+                level = "Level 5";
+            } else if (finalScore >= 75) {
+                rank = "Advanced Problem Solver";
+                level = "Level 4";
+            } else if (finalScore >= 60) {
+                rank = "Skilled Mathematician";
+                level = "Level 3";
+            } else if (finalScore >= 40) {
+                rank = "Developing Thinker";
+                level = "Level 2";
+            } else {
+                rank = "Novice Explorer";
+                level = "Level 1";
+            }
+            
+            currentUser.rank = rank;
+            currentUser.level = level;
+            currentUser.score = finalScore;
+            
+            document.getElementById('assessmentModal').style.display = 'none';
+            document.getElementById('resultUsername').textContent = currentUser.username;
+            document.getElementById('finalRank').textContent = rank;
+            document.getElementById('levelBadge').textContent = level;
+            document.getElementById('finalScore').textContent = finalScore;
+            document.getElementById('correctAnswers').textContent = assessmentState.correctAnswers;
+            document.getElementById('avgDifficulty').textContent = avgDifficulty;
+            document.getElementById('resultModal').style.display = 'flex';
+        }
+
+        function enterPlatform() {
+            document.getElementById('userDisplayName').textContent = currentUser.username;
+            document.getElementById('userAvatar').textContent = currentUser.avatar;
+            document.getElementById('userRank').textContent = currentUser.rank;
+            document.getElementById('userLevel').textContent = currentUser.level;
+            document.getElementById('bannerUsername').textContent = currentUser.username;
+            
+            document.getElementById('resultModal').style.display = 'none';
+            document.getElementById('mainDashboard').style.display = 'grid';
+            
+            initializePlatform();
+        }
+
+        // Platform Functions
+        function initializePlatform() {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    document.querySelectorAll('.content-section').forEach(section => {
+                        section.classList.remove('active');
+                    });
+                    const sectionId = this.getAttribute('data-section') + '-section';
+                    document.getElementById(sectionId).classList.add('active');
+                });
+            });
+        }
+
+        function playVideo(title) {
+            alert(`🎬 Now playing: ${title}\n\nIn a real application, this would launch the video player.`);
+        }
+
+        function startCourse(courseName) {
+            alert(`Starting course: ${courseName}\n\nRedirecting to course materials...`);
+        }
+
+        function submitProblemSolution() {
+            const solution = document.getElementById('problemSolution').value.trim();
+            if (!solution) {
+                alert('Please write your solution before submitting.');
+                return;
+            }
+            alert('Solution submitted! Your mentor will review it within 24 hours.');
+        }
+
+        function showProblemHint() {
+            alert('Hint: Consider parameterizing the solution using two positive integers m and n with m > n, gcd(m, n) = 1, and m and n not both odd.');
+        }
+
+        function requestMentorHelp() {
+            alert('Mentor help requested! A mentor will contact you within 2 hours.');
+        }
+
+        // MathJax configuration
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+</body>
+</html>
